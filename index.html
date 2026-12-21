@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مشغل الطلال للألمنيوم</title>
+  <style>
+    :root {
+      --bg: #f6f7f4;
+      --card: #ffffff;
+      --ink: #1f2924;
+      --muted: #5e6b64;
+      --primary: #2d6a4f;
+      --primary-dark: #1b4332;
+      --soft: #e9f2ed;
+      --border: #dfe6e1;
+      --warn: #b45309;
+      --danger: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .hidden { display: none !important; }
+
+    /* شاشة الدخول */
+    .login-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(0,0,0,.05);
+    }
+    .login-card h1 { margin: 0 0 6px; font-size: 22px; }
+    .login-card p { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 14px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; width: auto; }
+    .btn-ghost { background: var(--soft); color: var(--primary-dark); }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .error-msg { color: var(--danger); font-size: 13px; margin-bottom: 12px; }
+
+    /* الشريط العلوي */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+    .brand-badge { background: var(--primary); color: #fff; padding: 6px 10px; border-radius: 8px; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    nav button {
+      background: transparent;
+      border: 0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    nav button.active, nav button:hover { background: var(--soft); color: var(--primary-dark); }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .owner-pill {
+      background: #fef3c7;
+      color: var(--warn);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* المحتوى */
+    main { max-width: 1180px; margin: 22px auto; padding: 0 16px 40px; }
+    .hero {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .kpi-val { font-size: 26px; font-weight: 800; color: var(--primary-dark); margin: 6px 0; }
+    .muted { color: var(--muted); font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: right; }
+    .defs-layout { display: grid; grid-template-columns: 220px 1fr; gap: 16px; }
+    @media (max-width: 780px) { .defs-layout { grid-template-columns: 1fr; } }
+    .side-list button {
+      display: block;
+      width: 100%;
+      text-align: right;
+      padding: 10px 12px;
+      border: 0;
+      background: transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .side-list button.active { background: var(--soft); color: var(--primary-dark); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .tab-btn { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 13px; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* نافذة لوحة المالك */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,.55);
+      display: grid; place-items: center; padding: 16px; z-index: 50;
+    }
+    .modal-card {
+      width: 100%; max-width: 760px; max-height: 88vh; overflow: auto;
+      background: #fff; border-radius: 16px; padding: 22px;
+    }
+    .row-flex { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    @media print { header, .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة الدخول -->
+  <section id="loginScreen" class="login-wrap">
+    <form id="loginForm" class="login-card">
+      <h1>تسجيل الدخول</h1>
+      <p>أدخل البريد الإلكتروني أو اسم المستخدم وكلمة المرور للوصول إلى حسابك.</p>
+      <div id="loginError" class="error-msg hidden"></div>
+      <label for="loginEmail">البريد الإلكتروني أو اسم المستخدم</label>
+      <input id="loginEmail" type="text" required placeholder="example@mail.com" />
+      <label for="loginPass">كلمة المرور</label>
+      <input id="loginPass" type="password" required placeholder="••••••••" />
+      <button type="submit" class="btn btn-primary">دخول</button>
+    </form>
+  </section>
+
+  <!-- التطبيق الرئيسي -->
+  <div id="appShell" class="hidden">
+    <header>
+      <div class="brand">
+        <span class="brand-badge">أ</span>
+        <span id="workshopTitleHeader">مشغل الطلال للألمنيوم</span>
+      </div>
+      <nav id="mainNav">
+        <button data-page="dashboard" class="active">الرئيسية</button>
+        <button data-page="jobs">الورش</button>
+        <button data-page="definitions">التعريفات</button>
+        <button data-page="catalog">الكتالوج</button>
+        <button data-page="reports">التقارير</button>
+        <button data-page="guide">دليل الاستخدام</button>
+      </nav>
+      <div class="header-actions">
+        <button id="ownerPanelBtn" class="btn btn-ghost btn-sm hidden">لوحة المالك</button>
+        <button data-page="account" class="btn btn-ghost btn-sm">حسابي</button>
+        <button id="logoutBtn" class="btn btn-danger btn-sm">خروج</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- الرئيسية -->
+      <section id="page-dashboard" class="page">
+        <div class="hero">
+          <div id="welcomeText" style="font-size:13px;opacity:.9;">أهلاً بك</div>
+          <h2 style="margin:4px 0;">لوحة التحكم</h2>
+          <div style="font-size:14px;opacity:.95;">تابع ورشك وحساباتك بسرعة من مكان واحد.</div>
+        </div>
+        <div class="grid-4">
+          <div class="card"><div class="muted">ورش قيد العمل</div><div id="kpiActiveJobs" class="kpi-val">0</div></div>
+          <div class="card"><div class="muted">المتبقي عند الزبائن</div><div id="kpiRemaining" class="kpi-val">₪ 0</div></div>
+          <div class="card"><div class="muted">شيكات قريبة</div><div class="kpi-val">0</div></div>
+          <div class="card"><div class="muted">ربح هذا الشهر</div><div id="kpiProfit" class="kpi-val">₪ 0</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>الإجراء الأسرع</h3>
+            <p class="muted">سجّل قياسات ورشة جديدة وابدأ بالزبون والقياسات.</p>
+            <button id="quickNewJobBtn" class="btn btn-primary btn-sm">ابدأ الآن</button>
+          </div>
+          <div class="card">
+            <div class="row-flex">
+              <h3 style="margin:0;">آخر الورش</h3>
+              <button id="dashAddJobBtn" class="btn btn-ghost btn-sm">ورشة جديدة</button>
+            </div>
+            <div id="recentJobsList" style="margin-top:10px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- الورش -->
+      <section id="page-jobs" class="page hidden">
+        <div class="card">
+          <div class="row-flex">
+            <div><h2 style="margin:0;">الورش</h2><div class="muted">كل شيء يخص ورشة الزبون يبقى في ملف واحد.</div></div>
+            <button id="addJobBtn" class="btn btn-primary btn-sm">ورشة جديدة</button>
+          </div>
+          <div class="grid-2" style="margin-top:14px;">
+            <input id="jobSearch" placeholder="البحث عن ورشة أو زبون..." />
+            <select id="jobStatusFilter">
+              <option value="all">كل الورش</option>
+              <option value="مسودة">مسودة</option>
+              <option value="قيد العمل">قيد العمل</option>
+              <option value="مكتملة">مكتملة</option>
+            </select>
+          </div>
+          <table>
+            <thead><tr><th>الورشة والزبون</th><th>المساحة</th><th>سعر البيع</th><th>المتبقي</th></tr></thead>
+            <tbody id="jobsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- التعريفات -->
+      <section id="page-definitions" class="page hidden">
+        <div class="card">
+          <h2 style="margin:0 0 4px;">التعريفات</h2>
+          <div class="muted" style="margin-bottom:14px;">عرّف القوائم مرة واحدة، ثم اختر منها داخل كل ورشة.</div>
+          <div class="defs-layout">
+            <div class="side-list" id="defsMenu">
+              <button data-def="products" class="active">المنتجات</button>
+              <button data-def="costs">بنود التكلفة</button>
+              <button data-def="customers">الزبائن</button>
+              <button data-def="suppliers">الموردون</button>
+              <button data-def="reasons">أسباب تغيير السعر</button>
+              <button data-def="banks">البنوك</button>
+              <button data-def="glass">أنواع الزجاج</button>
+              <button data-def="units">الوحدات</button>
+            </div>
+            <div>
+              <div class="row-flex">
+                <h3 id="defTitle" style="margin:0;">المنتجات</h3>
+                <button id="addDefBtn" class="btn btn-primary btn-sm">إضافة تعريف</button>
+              </div>
+              <div id="defList" style="margin-top:12px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- الكتالوج -->
+      <section id="page-catalog" class="page hidden">
+        <div class="card">
+          <div class="row-flex">
+            <div><h2 style="margin:0;">كتالوج أعمالي</h2><div class="muted">صفحة اختيارية لعرض صور أعمالك للزبائن.</div></div>
+            <div style="display:flex;gap:8px;">
+              <button id="toggleCatalogBtn" class="btn btn-ghost btn-sm">نشر الكتالوج</button>
+              <button id="addCatalogItemBtn" class="btn btn-primary btn-sm">إضافة عمل</button>
+            </div>
+          </div>
+          <p class="muted" id="catalogStatusText">حالة الكتالوج: مخفي</p>
+          <div id="catalogGrid" class="grid-4"></div>
+        </div>
+      </section>
+
+      <!-- التقارير -->
+      <section id="page-reports" class="page hidden">
+        <div class="card">
+          <div class="row-flex">
+            <h2 style="margin:0;">التقارير</h2>
+            <button onclick="window.print()" class="btn btn-ghost btn-sm no-print">طباعة التقرير</button>
+          </div>
+          <div class="tabs" id="reportTabs">
+            <button class="tab-btn active" data-rep="summary">ملخص الورشة</button>
+            <button class="tab-btn" data-rep="details">التقرير التفصيلي</button>
+            <button class="tab-btn" data-rep="measures">جميع القياسات</button>
+            <button class="tab-btn" data-rep="cut">ورقة القص</button>
+            <button class="tab-btn" data-rep="glassCut">قص الزجاج</button>
+            <button class="tab-btn" data-rep="glassTotal">إجمالي أمتار الزجاج</button>
+            <button class="tab-btn" data-rep="accessories">إكسسوارات (بربول)</button>
+            <button class="tab-btn" data-rep="shopSummary">ملخص المشغل</button>
+          </div>
+          <select id="reportJobSelect"></select>
+          <div id="reportOutput" class="card" style="background:#fafbf9;"></div>
+        </div>
+      </section>
+
+      <!-- دليل الاستخدام -->
+      <section id="page-guide" class="page hidden">
+        <div class="card">
+          <h2>دليل الاستخدام</h2>
+          <ol style="line-height:2;">
+            <li>أنشئ ورشة وحدد الافتراضيات.</li>
+            <li>أدخل الشبابيك والقياسات.</li>
+            <li>راجع واحفظ المسودة.</li>
+            <li>استخرج تقارير واضحة.</li>
+            <li>اطبع التقرير المطلوب.</li>
+            <li>ارجع للورشة وأكمل شغلك.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- حسابي -->
+      <section id="page-account" class="page hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h3>الحساب والاشتراك</h3>
+            <div id="accountSubBox"></div>
+          </div>
+          <div class="card">
+            <h3>بيانات المشغل</h3>
+            <label>اسم المشغل</label>
+            <input id="accShopName" />
+            <label>اسم المالك</label>
+            <input id="accOwnerName" />
+            <label>الهاتف</label>
+            <input id="accPhone" />
+            <button id="saveAccountBtn" class="btn btn-primary btn-sm">حفظ بيانات المشغل</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- نافذة لوحة المالك -->
+  <div id="ownerModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="row-flex" style="margin-bottom:14px;">
+        <h3 style="margin:0;">لوحة المالك — إدارة المشتركين</h3>
+        <button id="closeOwnerModal" class="btn btn-danger btn-sm">إغلاق</button>
+      </div>
+      <div class="grid-2">
+        <input id="newSubEmail" placeholder="بريد المشترك (مثال: raeedsalah1996@icloud.com)" />
+        <input id="newSubPass" placeholder="كلمة المرور للمشترك" />
+      </div>
+      <div class="grid-2">
+        <select id="newSubPlan">
+          <option value="paid">اشتراك مدفوع (30 يوم)</option>
+          <option value="trial">فترة تجربة (7 أيام)</option>
+        </select>
+        <button id="saveSubBtn" class="btn btn-primary">إضافة / تفعيل مشترك</button>
+      </div>
+      <table>
+        <thead><tr><th>الحساب</th><th>الحالة</th><th>الانتهاء</th><th>تحكم</th></tr></thead>
+        <tbody id="subsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const OWNER_EMAIL = "ahmadsalah93y@gmail.com";
+    const STORAGE_KEY = "alu_app_state_v1";
+
+    const defaultState = {
+      session: null,
+      shop: { name: "مشغل الطلال للألمنيوم", owner: "أحمد صلاح", phone: "+970568535875" },
+      catalogPublished: false,
+      catalogItems: [],
+      subscribers: {
+        "ahmadsalah93y@gmail.com": { pass: "owner12345", status: "active", plan: "owner", expiresAt: 9999999999999, isOwner: true },
+        "raeedsalah1996@icloud.com": { pass: "12345678", status: "active", plan: "paid", expiresAt: Date.now() + 30 * 86400000, isOwner: false }
+      },
+      jobs: [
+        { id: 1, name: "أبو العربي", status: "مسودة", area: 18.38, price: 0, paid: 0 },
+        { id: 2, name: "محمد العبد 1700", status: "قيد العمل", area: 14.92, price: 2400, paid: 0 }
+      ],
+      defs: {
+        products: ["شباك بروفايل 7000", "باب سحاب"],
+        costs: ["ألمنيوم", "إكسسوارات"],
+        customers: ["أبو العربي", "محمد العبد"],
+        suppliers: ["مورد رئيسي"],
+        reasons: ["تغير سعر السوق"],
+        banks: ["البنك العربي"],
+        glass: ["دبل 6+6"],
+        units: ["كيلو", "رول", "كرتونة"]
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        // ضمان بقاء المالك دائماً مفعّلاً
+        parsed.subscribers = parsed.subscribers || {};
+        parsed.subscribers[OWNER_EMAIL] = {
+          ...(parsed.subscribers[OWNER_EMAIL] || {}),
+          pass: (parsed.subscribers[OWNER_EMAIL] && parsed.subscribers[OWNER_EMAIL].pass) || "owner12345",
+          status: "active",
+          plan: "owner",
+          expiresAt: 9999999999999,
+          isOwner: true
+        };
+        return { ...structuredClone(defaultState), ...parsed };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    const norm = s => String(s || "").trim().toLowerCase();
+
+    function checkAccess(email) {
+      const e = norm(email);
+      if (e === OWNER_EMAIL) return { ok: true, isOwner: true, label: "المالك", expiresAt: 9999999999999 };
+      const sub = state.subscribers[e];
+      if (!sub || sub.status !== "active") return { ok: false, reason: "الحساب غير مفعّل من المالك." };
+      if (Date.now() > sub.expiresAt) return { ok: false, reason: "انتهت مدة الاشتراك." };
+      return { ok: true, isOwner: false, label: sub.plan === "trial" ? "تجربة" : "فعّال", expiresAt: sub.expiresAt };
+    }
+
+    function showLoginError(msg) {
+      const el = document.getElementById("loginError");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = norm(document.getElementById("loginEmail").value);
+      const pass = document.getElementById("loginPass").value;
+      const sub = state.subscribers[email];
+      if (!sub || sub.pass !== pass) return showLoginError("البريد أو كلمة المرور غير صحيحة.");
+      const access = checkAccess(email);
+      if (!access.ok) return showLoginError(access.reason);
+      state.session = { email };
+      saveState();
+      renderApp();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      state.session = null;
+      saveState();
+      renderApp();
+    });
+
+    let activeDef = "products";
+    const defLabels = {
+      products: "المنتجات", costs: "بنود التكلفة", customers: "الزبائن", suppliers: "الموردون",
+      reasons: "أسباب تغيير السعر", banks: "البنوك", glass: "أنواع الزجاج", units: "الوحدات"
+    };
+
+    function switchPage(page) {
+      document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
+      document.getElementById("page-" + page)?.classList.remove("hidden");
+      document.querySelectorAll("#mainNav button").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+    }
+
+    document.querySelectorAll("#mainNav button, [data-page='account']").forEach(btn => {
+      btn.addEventListener("click", () => switchPage(btn.dataset.page));
+    });
+
+    function renderApp() {
+      const loginScreen = document.getElementById("loginScreen");
+      const appShell = document.getElementById("appShell");
+      if (!state.session) {
+        loginScreen.classList.remove("hidden");
+        appShell.classList.add("hidden");
+        return;
+      }
+      const access = checkAccess(state.session.email);
+      if (!access.ok) {
+        state.session = null;
+        saveState();
+        loginScreen.classList.remove("hidden");
+        appShell.classList.add("hidden");
+        showLoginError(access.reason);
+        return;
+      }
+
+      loginScreen.classList.add("hidden");
+      appShell.classList.remove("hidden");
+
+      document.getElementById("workshopTitleHeader").textContent = state.shop.name;
+      document.getElementById("welcomeText").textContent = `أهلاً بك، ${state.session.email} (${access.label})`;
+      document.getElementById("ownerPanelBtn").classList.toggle("hidden", !access.isOwner);
+
+      // KPIs
+      const remaining = state.jobs.reduce((sum, j) => sum + Math.max(0, (j.price || 0) - (j.paid || 0)), 0);
+      document.getElementById("kpiActiveJobs").textContent = state.jobs.length;
+      document.getElementById("kpiRemaining").textContent = `₪ ${remaining.toLocaleString()}`;
+      document.getElementById("kpiProfit").textContent = `₪ ${state.jobs.reduce((s, j) => s + (j.paid || 0), 0).toLocaleString()}`;
+
+      // آخر الورش
+      document.getElementById("recentJobsList").innerHTML = state.jobs.slice(-3).reverse().map(j =>
+        `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;">
+          <strong>${j.name}</strong><span class="muted">${j.status} • ${j.area} م²</span>
+        </div>`
+      ).join("");
+
+      renderJobs();
+      renderDefs();
+      renderCatalog();
+      renderReports();
+      renderAccount(access);
+    }
+
+    function renderJobs() {
+      const q = norm(document.getElementById("jobSearch").value);
+      const st = document.getElementById("jobStatusFilter").value;
+      const rows = state.jobs.filter(j => (!q || norm(j.name).includes(q)) && (st === "all" || j.status === st));
+      document.getElementById("jobsTableBody").innerHTML = rows.map(j => {
+        const rem = Math.max(0, (j.price || 0) - (j.paid || 0));
+        return `<tr><td>${j.name} <span class="muted">(${j.status})</span></td><td>${j.area} م²</td><td>${j.price ? "₪ " + j.price : "السعر غير محدد"}</td><td>₪ ${rem}</td></tr>`;
+      }).join("");
+    }
+
+    function addJobFlow() {
+      const name = prompt("اسم الورشة أو الزبون:");
+      if (!name) return;
+      const area = parseFloat(prompt("المساحة (م²):", "10") || "0") || 0;
+      const price = parseFloat(prompt("سعر البيع (₪):", "0") || "0") || 0;
+      state.jobs.push({ id: Date.now(), name, status: "قيد العمل", area, price, paid: 0 });
+      saveState();
+      renderApp();
+    }
+    ["quickNewJobBtn", "dashAddJobBtn", "addJobBtn"].forEach(id => document.getElementById(id).addEventListener("click", addJobFlow));
+    document.getElementById("jobSearch").addEventListener("input", renderJobs);
+    document.getElementById("jobStatusFilter").addEventListener("change", renderJobs);
+
+    document.querySelectorAll("#defsMenu button").forEach(b => {
+      b.addEventListener("click", () => {
+        activeDef = b.dataset.def;
+        document.querySelectorAll("#defsMenu button").forEach(x => x.classList.toggle("active", x === b));
+        renderDefs();
+      });
+    });
+    document.getElementById("addDefBtn").addEventListener("click", () => {
+      const val = prompt("أضف عنصراً جديداً إلى " + defLabels[activeDef]);
+      if (!val) return;
+      state.defs[activeDef].push(val.trim());
+      saveState();
+      renderDefs();
+    });
+    function renderDefs() {
+      document.getElementById("defTitle").textContent = defLabels[activeDef];
+      document.getElementById("defList").innerHTML = (state.defs[activeDef] || []).map(item =>
+        `<div style="padding:8px;border-bottom:1px solid var(--border);">${item}</div>`
+      ).join("") || `<div class="muted">لا توجد تعريفات بعد.</div>`;
+    }
+
+    function renderCatalog() {
+      document.getElementById("catalogStatusText").textContent = `حالة الكتالوج: ${state.catalogPublished ? "منشور" : "مخفي"}`;
+      document.getElementById("catalogGrid").innerHTML = state.catalogItems.map(c =>
+        `<div class="card"><strong>${c.title}</strong><div class="muted">${c.note || ""}</div></div>`
+      ).join("") || `<div class="muted">لا توجد أعمال معروضة بعد.</div>`;
+    }
+    document.getElementById("toggleCatalogBtn").addEventListener("click", () => {
+      state.catalogPublished = !state.catalogPublished;
+      saveState();
+      renderCatalog();
+    });
+    document.getElementById("addCatalogItemBtn").addEventListener("click", () => {
+      const title = prompt("عنوان العمل (مثال: شباك سحاب أبيض):");
+      if (!title) return;
+      state.catalogItems.push({ title, note: "مضاف من المشغل" });
+      saveState();
+      renderCatalog();
+    });
+
+    function renderReports() {
+      const sel = document.getElementById("reportJobSelect");
+      const current = sel.value;
+      sel.innerHTML = state.jobs.map(j => `<option value="${j.id}">${j.name}</option>`).join("");
+      if (current) sel.value = current;
+      const job = state.jobs.find(j => String(j.id) === String(sel.value)) || state.jobs[0];
+      const activeTab = document.querySelector("#reportTabs .tab-btn.active")?.textContent || "ملخص الورشة";
+      document.getElementById("reportOutput").innerHTML = job
+        ? `<strong>${activeTab} — ${job.name}</strong><p class="muted">الحالة: ${job.status} | المساحة: ${job.area} م² | السعر: ₪ ${job.price}</p>`
+        : "لا توجد ورش.";
+    }
+    document.getElementById("reportJobSelect").addEventListener("change", renderReports);
+    document.querySelectorAll("#reportTabs .tab-btn").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("#reportTabs .tab-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      renderReports();
+    }));
+
+    function renderAccount(access) {
+      document.getElementById("accShopName").value = state.shop.name;
+      document.getElementById("accOwnerName").value = state.shop.owner;
+      document.getElementById("accPhone").value = state.shop.phone;
+      const daysLeft = access.isOwner ? "دائم (المالك)" : Math.max(0, Math.ceil((access.expiresAt - Date.now()) / 86400000)) + " يوم";
+      document.getElementById("accountSubBox").innerHTML = `
+        <p><strong>الحساب:</strong> ${state.session.email} ${access.isOwner ? '<span class="owner-pill">المالك</span>' : ''}</p>
+        <p><strong>المدة المتبقية:</strong> ${daysLeft}</p>
+      `;
+    }
+    document.getElementById("saveAccountBtn").addEventListener("click", () => {
+      state.shop.name = document.getElementById("accShopName").value.trim() || state.shop.name;
+      state.shop.owner = document.getElementById("accOwnerName").value.trim() || state.shop.owner;
+      state.shop.phone = document.getElementById("accPhone").value.trim() || state.shop.phone;
+      saveState();
+      renderApp();
+    });
+
+    // لوحة المالك
+    const ownerModal = document.getElementById("ownerModal");
+    document.getElementById("ownerPanelBtn").addEventListener("click", () => { renderSubsTable(); ownerModal.classList.remove("hidden"); });
+    document.getElementById("closeOwnerModal").addEventListener("click", () => ownerModal.classList.add("hidden"));
+
+    document.getElementById("saveSubBtn").addEventListener("click", () => {
+      const email = norm(document.getElementById("newSubEmail").value);
+      const pass = document.getElementById("newSubPass").value.trim() || "12345678";
+      const plan = document.getElementById("newSubPlan").value;
+      if (!email) return;
+      if (email === OWNER_EMAIL) return alert("حساب المالك محفوظ ولا يُعدّل.");
+      const days = plan === "trial" ? 7 : 30;
+      state.subscribers[email] = { pass, status: "active", plan, expiresAt: Date.now() + days * 86400000, isOwner: false };
+      saveState();
+      document.getElementById("newSubEmail").value = "";
+      document.getElementById("newSubPass").value = "";
+      renderSubsTable();
+    });
+
+    function renderSubsTable() {
+      const tbody = document.getElementById("subsTableBody");
+      tbody.innerHTML = Object.entries(state.subscribers).map(([email, sub]) => {
+        const isOwner = email === OWNER_EMAIL || sub.isOwner;
+        const expText = isOwner ? "دائم" : new Date(sub.expiresAt).toLocaleDateString("ar");
+        const controls = isOwner
+          ? `<span class="owner-pill">المالك</span>`
+          : `
+            <button class="btn btn-ghost btn-sm" onclick="toggleSub('${email}')">${sub.status === "active" ? "فصل" : "تفعيل"}</button>
+            <button class="btn btn-ghost btn-sm" onclick="extendSub('${email}', 30)">+30 يوم</button>
+          `;
+        return `<tr><td>${email} ${isOwner ? '<span class="owner-pill">المالك</span>' : ""}</td><td>${sub.status === "active" ? "فعّال" : "مفصول"}</td><td>${expText}</td><td>${controls}</td></tr>`;
+      }).join("");
+    }
+
+    window.toggleSub = (email) => {
+      if (norm(email) === OWNER_EMAIL) return;
+      const s = state.subscribers[email];
+      if (!s) return;
+      s.status = s.status === "active" ? "disabled" : "active";
+      saveState();
+      renderSubsTable();
+    };
+    window.extendSub = (email, days) => {
+      if (norm(email) === OWNER_EMAIL) return;
+      const s = state.subscribers[email];
+      if (!s) return;
+      s.status = "active";
+      s.expiresAt = Math.max(Date.now(), s.expiresAt || Date.now()) + days * 86400000;
+      saveState();
+      renderSubsTable();
+    };
+
+    renderApp();
+  </script>
+</body>
+</html>
